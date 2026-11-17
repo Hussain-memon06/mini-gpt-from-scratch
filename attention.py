@@ -8,3 +8,9 @@ def attend_one_query(query, keys, value_vectors):
     weights = torch.softmax(scores, dim=0)
     return weighted_sum(value_vectors, weights)
 
+def attend_queries(queries, keys, value_vectors):
+    outputs = []
+    for query in queries:
+        output = attend_one_query(query, keys, value_vectors)
+        outputs.append(output)
+    return torch.stack(outputs)

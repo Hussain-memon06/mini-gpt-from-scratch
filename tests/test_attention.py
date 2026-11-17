@@ -2,7 +2,8 @@ import unittest
 
 import torch
 
-from attention import attend_one_query, weighted_sum
+from attention import attend_one_query, attend_queries, weighted_sum
+
 
 class TestWeightedSum(unittest.TestCase):
     def test_equal_weights_average_the_vectors(self):
@@ -21,6 +22,7 @@ class TestWeightedSum(unittest.TestCase):
 
         torch.testing.assert_close(result, torch.tensor([3.0, 5.0]))
 
+
 class TestAttendOneQuery(unittest.TestCase):
     def test_combines_values_using_query_key_scores(self):
         query = torch.tensor([0.0, 1.0])
@@ -31,4 +33,15 @@ class TestAttendOneQuery(unittest.TestCase):
 
         expected = torch.tensor([5.8103, 7.8103])
         torch.testing.assert_close(result, expected, atol=0.0001, rtol=0)
- 
+
+
+class TestAttendQueries(unittest.TestCase):
+    def test_returns_one_output_per_query_in_order(self):
+        queries = torch.tensor([[1.0, 0.0], [0.0, 1.0]])  # b, then a
+        keys = torch.tensor([[3.0, 1.0], [1.0, 4.0]])
+        values = torch.tensor([[2.0, 4.0], [6.0, 8.0]])
+
+        result = attend_queries(queries, keys, values)
+
+        expected = torch.tensor([[2.4768, 4.4768], [5.8103, 7.8103]])
+        torch.testing.assert_close(result, expected, atol=0.0001, rtol=0)

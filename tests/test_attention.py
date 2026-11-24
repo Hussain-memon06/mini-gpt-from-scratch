@@ -55,3 +55,18 @@ class TestAttendQueries(unittest.TestCase):
 
         expected = torch.tensor([[2.0, 4.0], [5.8103, 7.8103]])
         torch.testing.assert_close(result, expected, atol=0.0001, rtol=0)
+    def test_scaling_changes_attention_weights(self):
+        queries = torch.tensor([[1.0, 1.0, 1.0, 1.0]])
+        keys = torch.tensor([[1.0, 1.0, 1.0, 1.0], [0.0, 0.0, 0.0, 0.0]])
+        values = torch.tensor([[1.0, 0.0], [0.0, 1.0]])
+
+        unscaled = attend_queries(queries, keys, values)
+        scaled = attend_queries(queries, keys, values, scaled=True)
+
+        torch.testing.assert_close(
+            unscaled, torch.tensor([[0.9820, 0.0180]]), atol=0.0001, rtol=0
+        )
+        torch.testing.assert_close(
+            scaled, torch.tensor([[0.8808, 0.1192]]), atol=0.0001, rtol=0
+        )
+    

@@ -8,8 +8,12 @@ def attend_one_query(query, keys, value_vectors):
     weights = torch.softmax(scores, dim=0)
     return weighted_sum(value_vectors, weights)
 
-def attend_queries(queries, keys, value_vectors, causal=False):
+def attend_queries(queries, keys, value_vectors, causal=False, scaled=False):
     scores = queries @ keys.T
+
+    if scaled:
+        key_size = keys.shape[-1]  # How many numbers are in one key?
+        scores = scores / (key_size ** 0.5)  # ** 0.5 means square root
 
     if causal:
         future_positions = torch.ones_like(scores, dtype=torch.bool).triu(diagonal=1)

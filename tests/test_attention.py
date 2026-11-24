@@ -37,11 +37,21 @@ class TestAttendOneQuery(unittest.TestCase):
 
 class TestAttendQueries(unittest.TestCase):
     def test_returns_one_output_per_query_in_order(self):
-        queries = torch.tensor([[1.0, 0.0], [0.0, 1.0]])  # b, then a
+        queries = torch.tensor([[1.0, 0.0], [0.0, 1.0]])
         keys = torch.tensor([[3.0, 1.0], [1.0, 4.0]])
         values = torch.tensor([[2.0, 4.0], [6.0, 8.0]])
 
         result = attend_queries(queries, keys, values)
 
         expected = torch.tensor([[2.4768, 4.4768], [5.8103, 7.8103]])
+        torch.testing.assert_close(result, expected, atol=0.0001, rtol=0)
+
+    def test_causal_attention_blocks_future_positions(self):
+        queries = torch.tensor([[1.0, 0.0], [0.0, 1.0]])
+        keys = torch.tensor([[3.0, 1.0], [1.0, 4.0]])
+        values = torch.tensor([[2.0, 4.0], [6.0, 8.0]])
+
+        result = attend_queries(queries, keys, values, causal=True)
+
+        expected = torch.tensor([[2.0, 4.0], [5.8103, 7.8103]])
         torch.testing.assert_close(result, expected, atol=0.0001, rtol=0)

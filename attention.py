@@ -21,3 +21,16 @@ def attend_queries(queries, keys, value_vectors, causal=False, scaled=False):
 
     weights = torch.softmax(scores, dim=-1)
     return weights @ value_vectors
+
+class QKVProjection(torch.nn.Module):
+    def __init__(self, embedding_size, head_size):
+        super().__init__()
+        self.query = torch.nn.Linear(embedding_size, head_size, bias=False)
+        self.key = torch.nn.Linear(embedding_size, head_size, bias=False)
+        self.value = torch.nn.Linear(embedding_size, head_size, bias=False)
+
+    def forward(self, token_vectors):
+        queries = self.query(token_vectors)
+        keys = self.key(token_vectors)
+        values = self.value(token_vectors)
+        return queries, keys, values

@@ -9,7 +9,7 @@ def attend_one_query(query, keys, value_vectors):
     return weighted_sum(value_vectors, weights)
 
 def attend_queries(queries, keys, value_vectors, causal=False, scaled=False):
-    scores = queries @ keys.T
+    scores = queries @ keys.transpose(-2, -1)
 
     if scaled:
         key_size = keys.shape[-1]  # How many numbers are in one key?
@@ -43,3 +43,5 @@ class CausalSelfAttentionHead(torch.nn.Module):
     def forward(self, token_vectors):
         queries, keys, values = self.projection(token_vectors)
         return attend_queries(queries, keys, values, causal=True, scaled=True)
+
+        

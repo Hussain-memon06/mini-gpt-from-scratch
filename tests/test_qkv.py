@@ -31,3 +31,15 @@ class TestCausalSelfAttentionHead(unittest.TestCase):
 
         self.assertEqual(output.shape, (2, 2))
         torch.testing.assert_close(output[0], values[0])
+
+    def test_batch_matches_individual_sequences(self):
+        first = torch.tensor([[2., 1., 0.], [0., 1., 3.], [1., 0., 2.]])
+        second = torch.tensor([[1., 1., 0.], [3., 0., 1.], [0., 2., 1.]])
+        head = CausalSelfAttentionHead(embedding_size=3, head_size=2)
+
+        batch = torch.stack([first, second])
+        output = head(batch)
+
+        self.assertEqual(output.shape, (2, 3, 2))
+        torch.testing.assert_close(output[0], head(first))
+        torch.testing.assert_close(output[1], head(second))

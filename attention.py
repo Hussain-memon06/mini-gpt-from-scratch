@@ -34,3 +34,12 @@ class QKVProjection(torch.nn.Module):
         keys = self.key(token_vectors)
         values = self.value(token_vectors)
         return queries, keys, values
+
+class CausalSelfAttentionHead(torch.nn.Module):
+    def __init__(self, embedding_size, head_size):
+        super().__init__()
+        self.projection = QKVProjection(embedding_size, head_size)
+
+    def forward(self, token_vectors):
+        queries, keys, values = self.projection(token_vectors)
+        return attend_queries(queries, keys, values, causal=True, scaled=True)

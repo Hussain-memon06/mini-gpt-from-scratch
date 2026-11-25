@@ -2,7 +2,7 @@ import unittest
 
 import torch
 
-from attention import QKVProjection
+from attention import CausalSelfAttentionHead, QKVProjection
 
 class TestQKVProjection(unittest.TestCase):
     def test_projects_each_token_into_query_key_and_value(self):
@@ -17,3 +17,17 @@ class TestQKVProjection(unittest.TestCase):
         self.assertEqual(queries.shape, (2, 2))
         self.assertEqual(keys.shape, (2, 2))
         self.assertEqual(values.shape, (2, 2))
+
+class TestCausalSelfAttentionHead(unittest.TestCase):
+    def test_first_token_receives_its_own_value(self):
+        token_vectors = torch.tensor([
+            [2.0, 1.0, 0.0],
+            [0.0, 1.0, 3.0],
+        ])
+        head = CausalSelfAttentionHead(embedding_size=3, head_size=2)
+
+        output = head(token_vectors)
+        values = head.projection.value(token_vectors)
+
+        self.assertEqual(output.shape, (2, 2))
+        torch.testing.assert_close(output[0], values[0])
